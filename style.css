@@ -346,6 +346,8 @@ html .hero .stt .yleft :is(.hwk,.hwd){color:#5c4520}
 /* 点读 segments in 原文/原句 rows */
 .dseg{cursor:pointer;border-radius:4px;background-image:linear-gradient(to right,rgba(216,155,0,.35) 50%,transparent 50%);background-size:6px 1px;background-repeat:repeat-x;background-position:0 100%;transition:background-color .15s;-webkit-tap-highlight-color:transparent}
 .dseg:active{background-color:rgba(216,155,0,.12)}.dseg.dplay{background-color:#ffe39a;box-shadow:0 0 0 2px #ffe39a}
+.diseg{cursor:pointer;border-radius:4px;background-image:linear-gradient(to right,rgba(216,155,0,.35) 50%,transparent 50%);background-size:6px 1px;background-repeat:repeat-x;background-position:0 100%;transition:background-color .15s;-webkit-tap-highlight-color:transparent}
+.diseg:active{background-color:rgba(216,155,0,.12)}.diseg.dplay{background-color:#ffe39a;box-shadow:0 0 0 2px #ffe39a}
 
 /* ⑥ ✍️ 自己拼写 */
 .ssw{margin:10px 0 6px;text-align:center}.ssw #ssp{text-align:left}.ssw #sss{margin-top:6px}
@@ -412,10 +414,10 @@ html[data-theme^=t] :is(.gp i,.tlog .tb i){background:var(--ac)}
 html[data-theme^=t] .no{background:#c62828;color:#fff}html[data-theme^=t] .yes{background:#2e7d32;color:#fff}
 html[data-theme^=t] :is(.sn.now,.w.wd.now,.ywb,.exz.wd.on,.tx.wd.on,#ss .ph.play,.wft tr.on td,.gmsg){background:var(--hl)}
 html[data-theme^=t] :is(.exz.wd.on,.tx.wd.on){box-shadow:0 0 0 3px var(--hl)}
-html[data-theme^=t] .wd.on,html[data-theme^=t] .dseg.dplay{background:var(--hl2);color:var(--hl2tx);box-shadow:0 0 0 2px var(--hl2)}
+html[data-theme^=t] .wd.on,html[data-theme^=t] .dseg.dplay,html[data-theme^=t] .diseg.dplay{background:var(--hl2);color:var(--hl2tx);box-shadow:0 0 0 2px var(--hl2)}
 /* 大冰 点读 outside the sentence boards (连听 caption, 原文 rows): navy glass chip, white ink.
    #ss phrase ink is set with the charcoal boards — white on #1a1614, not this navy chip. */
-html[data-theme=t6] :is(.tlcap .ph.play,.dseg.dplay){background:#5168a4;color:#fff;-webkit-text-fill-color:#fff;box-shadow:0 0 0 2px rgba(232,196,120,.72)}
+html[data-theme=t6] :is(.tlcap .ph.play,.dseg.dplay,.diseg.dplay){background:#5168a4;color:#fff;-webkit-text-fill-color:#fff;box-shadow:0 0 0 2px rgba(232,196,120,.72)}
 html[data-theme=t6] #ss .ph.play{border-bottom-color:#e8c56a}
 html[data-theme=t6] #ss.hide .zhe .ph.play{border-bottom-color:#e8c56a}
 html[data-theme^=t] :is(.s.cur,.wc.cur){outline:3px solid var(--cur)}
@@ -661,14 +663,20 @@ html .hero.hero>img,html[data-theme] .hero.hero>img{border:0;outline:0;box-shado
 .dtwho{font-weight:700;letter-spacing:.04em}
 .dtplay{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0}
 .dtplab{font-size:13px;font-weight:700;color:#8a6200}
+/* AI点读 (new): gold pill beside 点读 / 原文, never link-blue. */
+button.ywai,.dtplab button.org{display:inline-flex;align-items:center;vertical-align:middle;margin-left:8px;padding:0 10px;min-height:32px;border:1.5px solid #d89b00;border-radius:999px;background:#fff;color:#7a5a00;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;box-shadow:none}
+button.ywai.on,.dtplab button.org.on{background:#f5c518;color:#3d2c00;text-decoration:none}
+
 .bar.dtbar{position:static;display:flex;justify-content:center;margin:2px 0 0;padding:0;background:transparent}
 .bar.dtbar button{min-width:7.6em;padding:0 16px;white-space:nowrap}
 .dtsegs{margin:2px 0 8px}
 .dtsegrow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
 .dtseg{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #e0b400;background:#fff8d6;color:#6b4e12;font:inherit;font-size:15px;font-weight:700}
 .dtseg.on{background:#f5c518;color:#3a2c00;border-color:#e0b400}
-html[data-theme^=t] .dtseg{background:var(--b2);color:var(--b2tx);border:var(--b2bd)}
-html[data-theme^=t] .dtseg.on{background:var(--ac);color:var(--actx);border-color:var(--ac)}
+.dtsegai{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #e0b400;background:#fff8d6;color:#6b4e12;font:inherit;font-size:15px;font-weight:700}
+.dtsegai.on{background:#f5c518;color:#3a2c00;border-color:#e0b400}
+html[data-theme^=t] .dtseg,html[data-theme^=t] .dtsegai{background:var(--b2);color:var(--b2tx);border:var(--b2bd)}
+html[data-theme^=t] .dtseg.on,html[data-theme^=t] .dtsegai.on{background:var(--ac);color:var(--actx);border-color:var(--ac)}
 .dtin{display:block;width:100%;min-height:128px;margin-top:8px;padding:12px 14px;border-radius:14px;border:1px solid #e0c98f;background:#fff;color:#2b2b2b;font:18px/1.5 Georgia,"Noto Serif",serif;resize:vertical}
 .dtin:focus{outline:2px solid #e0b400;border-color:#e0b400}
 .dtin.good{border-color:#4caf50;background:#f3fbf3}
@@ -928,8 +936,8 @@ html[data-theme=t6] #ss.hide .s.cur .zhe .ph.play{color:#fff!important;-webkit-t
 /* 大冰 reading transport: translucent navy glass pills; active 点读 is warm gold glass. */
 html[data-theme=t6] .bar.rdbar>button,
 html[data-theme=t6] .bar.rdbar>button.org,
-html[data-theme=t6] .bar.rdbar>button.on:not(#dd),
-html[data-theme=t6] .bar.rdbar>button.org.on:not(#dd){
+html[data-theme=t6] .bar.rdbar>button.on:not(#dd):not(#aidd),
+html[data-theme=t6] .bar.rdbar>button.org.on:not(#dd):not(#aidd){
  color:#f7fbff!important;
  background:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.16) 18%,rgba(255,255,255,0) 46%),linear-gradient(180deg,rgba(126,176,236,.55),rgba(28,64,128,.55))!important;
  border:1px solid rgba(214,232,255,.82)!important;
@@ -937,11 +945,11 @@ html[data-theme=t6] .bar.rdbar>button.org.on:not(#dd){
  box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -10px 14px rgba(10,30,70,.18),0 1px 0 rgba(255,255,255,.28),0 8px 16px rgba(4,12,32,.28),0 0 14px rgba(90,160,240,.42);
  text-shadow:0 1px 1px rgba(8,24,56,.45);
  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-html[data-theme=t6] .bar.rdbar>button.on:not(#dd),
-html[data-theme=t6] .bar.rdbar>button.org.on:not(#dd){
+html[data-theme=t6] .bar.rdbar>button.on:not(#dd):not(#aidd),
+html[data-theme=t6] .bar.rdbar>button.org.on:not(#dd):not(#aidd){
  border-color:rgba(255,255,255,.95)!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.28),0 0 16px rgba(150,200,255,.7),0 8px 16px rgba(4,12,32,.28)}
-html[data-theme=t6] .bar.rdbar>button#dd.on{
+html[data-theme=t6] .bar.rdbar>button#dd.on,html[data-theme=t6] .bar.rdbar>button#aidd.on{
  color:#3a2500!important;text-shadow:none;
  background:linear-gradient(180deg,rgba(255,255,255,.78) 0%,rgba(255,244,200,.28) 24%,rgba(255,180,40,.05) 100%),linear-gradient(180deg,#ffe7a3,#e8a01a)!important;
  border:1px solid rgba(255,236,180,.95)!important;border-radius:999px;
@@ -1049,7 +1057,7 @@ html[data-theme=t6][data-paper] main .card.dtcard{
    sentence chips) move to a lighter sage. Accent buttons stay: orange 拼写 / 检查 /
    .flip, navy 拼图 / 从这里听, green 填词, gold 原文 .osb. */
 html[data-theme=t6][data-paper] main :is(.player.player,.wc.wc,.ent.ent,#fc .card,.card.dtcard,.gu.gu:has([onclick*="#/g/"]),.card.gcard:not(:has(.wfx)):not(:has(.wpl)):not(:has(.wfb)):not(:has(.wfo)),.card.gend:has([onclick*="#/g/"])) :is(.btn,.bar button,.exb,.exb2,.skb,.gray,.shb,.fcsay,.osent):not(.on):not(.playing):not(.open):not([aria-pressed=true]):not(.flip):not(.flipb):not(.gblue):not(.gcl):not(.org):not(.red):not(.no):not(.yes),
-html[data-theme=t6][data-paper] main :is(.dtnav button,.dtn:not(.on),.dtresume,.dtseg:not(.on)){
+html[data-theme=t6][data-paper] main :is(.dtnav button,.dtn:not(.on),.dtresume,.dtseg:not(.on),.dtsegai:not(.on)){
  background:#d6ddc8;
  border-color:#9aab80}
 html[data-theme=t6][data-paper] main .ent.ent .xpan{background:#d6ddc8;border-color:#9aab80}
