@@ -95,6 +95,7 @@ function breathFix(d){if(!d||!Array.isArray(d.sents))return d;
 async function getJSON(p){const d=JSON.parse(new TextDecoder().decode(await getBuf("content/"+p)));return breathFix(moneyFix(d))}
 async function getText(p){const path=/^(uploads|content)\//.test(p)?p:"content/"+p;return new TextDecoder().decode(await getBuf(path))}
 async function audioURL(p){if(!META.enc)return "content/"+p;if(!blobCache[p])blobCache[p]=URL.createObjectURL(new Blob([await getBuf("content/"+p)],{type:"audio/mpeg"}));return blobCache[p]}
+function aiSrc(s){return s&&(s.ai||(s.a&&s.oa&&s.a!==s.oa?s.a:null))}
 // UNLOCK_START
 // App unlock is not the website login. autocomplete=current-password made iOS
 // Keychain drop another saved password in (8 dots for a 7-character app password).
@@ -735,8 +736,9 @@ function topicListenHTML(fold){const topics=foldReadingTopics(fold);if(!topics.l
  const open=(()=>{try{return sessionStorage.getItem("nova_tl_open_"+fold)=="1"}catch(e){return false}})();
  const lo=topics[0].n,hi=topics[topics.length-1].n;
  const dd='<button type="button" id="dd" class="org">👆 点读</button>';
- return `<details class="tlisten" id="tlisten"${open?" open":""}><summary class="tlh"><span class="tlar" aria-hidden="true"></span><span class="tlnm">连听 ${word}</span><span class="tlsub" id="tlsub">${tag}${a}–${tag}${b}</span></summary><div class="tlbody"><div class="rngrow"><label>从 ${word}<input id="tla" class="rngin" type="number" inputmode="numeric" min="${lo}" max="${hi}" step="1" value="${a}" aria-label="从哪个${word}"></label><span class="rngto">到</span><label><input id="tlb" class="rngin" type="number" inputmode="numeric" min="${lo}" max="${hi}" step="1" value="${b}" aria-label="到哪个${word}"></label></div><p class="rngerr" id="tlerr" hidden></p><div class="tlcap" id="tlcap" aria-live="polite"><p class="tlen" id="tlen"></p><p class="tlzh" id="tlzh"></p></div><div class="bar rdbar tlbar"><button type="button" id="stp">■ 停止</button><button type="button" id="bk5">倒退5秒</button><button type="button" id="rnggo" class="org">原声连播</button><button type="button" id="rloop" class="org">🔁 原声循环</button><button type="button" id="spd">速度 1x</button><button type="button" id="loop">单句循环</button><button type="button" id="hid">隐藏文字</button>${dd}</div><div class="status" id="st"></div></div></details>`}
-let TLSI=0,SENTLOOP=false,TLMODE=null,TLACTIVE=null,TLCAP=null,TLDD=false;
+ const aidd=(fold==="naval"||fold==="ppsy")?'<button type="button" id="aidd" class="org">AI点读</button>':"";
+ return `<details class="tlisten" id="tlisten"${open?" open":""}><summary class="tlh"><span class="tlar" aria-hidden="true"></span><span class="tlnm">连听 ${word}</span><span class="tlsub" id="tlsub">${tag}${a}–${tag}${b}</span></summary><div class="tlbody"><div class="rngrow"><label>从 ${word}<input id="tla" class="rngin" type="number" inputmode="numeric" min="${lo}" max="${hi}" step="1" value="${a}" aria-label="从哪个${word}"></label><span class="rngto">到</span><label><input id="tlb" class="rngin" type="number" inputmode="numeric" min="${lo}" max="${hi}" step="1" value="${b}" aria-label="到哪个${word}"></label></div><p class="rngerr" id="tlerr" hidden></p><div class="tlcap" id="tlcap" aria-live="polite"><p class="tlen" id="tlen"></p><p class="tlzh" id="tlzh"></p></div><div class="bar rdbar tlbar"><button type="button" id="stp">■ 停止</button><button type="button" id="bk5">倒退5秒</button><button type="button" id="rnggo" class="org">原声连播</button><button type="button" id="rloop" class="org">🔁 原声循环</button><button type="button" id="spd">速度 1x</button><button type="button" id="loop">单句循环</button><button type="button" id="hid">隐藏文字</button>${dd}${aidd}</div><div class="status" id="st"></div></div></details>`}
+let TLSI=0,SENTLOOP=false,TLMODE=null,TLACTIVE=null,TLCAP=null,TLDD=false,TLAIDD=false;
 const TLSP=[1,.85,.75];
 function listenRate(){const r=TLSP[TLSI];if(!(Math.abs(A.playbackRate-r)<0.001)){A.playbackRate=r;A.defaultPlaybackRate=r}}
 function listenPaint(){const go=document.getElementById("rnggo"),lp=document.getElementById("rloop");if(go){const on=TLMODE=="once";go.classList.toggle("on",on);go.textContent=on?"暂停原声":"原声连播"}if(lp){const on=TLMODE=="loop";lp.classList.toggle("on",on);lp.textContent=on?"⏸ 停止循环":"🔁 原声循环"}if(!TLMODE)TLACTIVE=null}
@@ -744,10 +746,16 @@ function listenRewind(){if(!A.src||A.paused)return;try{A.currentTime=Math.max(0,
 function listenCaption(s){TLCAP=s||null;const cap=document.getElementById("tlcap"),en=document.getElementById("tlen"),zh=document.getElementById("tlzh");if(!cap||!en)return;
  if(!s){en.textContent="";if(zh)zh.textContent="";return}
  if(zh)zh.textContent=s.zh||"";
+ if(TLAIDD&&s.aseg&&s.aseg.length&&aiSrc(s)){const w=s.t.split(/\s+/);en.textContent="";
+  s.aseg.forEach(([x,y,a,b],k)=>{const p=document.createElement("span");p.className="ph"+(k%2?" alt":"");p.textContent=w.slice(x,y+1).join(" ");
+   p.onclick=ev=>{ev.stopPropagation();listenSegAI(s,a,b,p)};en.appendChild(p);if(k<s.aseg.length-1)en.appendChild(document.createTextNode(" "))});return}
  if(!(TLDD&&s.seg&&s.oa)){en.textContent=s.t||"";return}
  const w=s.t.split(/\s+/);en.textContent="";
  s.seg.forEach(([x,y,a,b],k)=>{const p=document.createElement("span");p.className="ph"+(k%2?" alt":"");p.textContent=w.slice(x,y+1).join(" ");
   p.onclick=ev=>{ev.stopPropagation();listenSeg(s,a,b,p)};en.appendChild(p);if(k<s.seg.length-1)en.appendChild(document.createTextNode(" "))})}
+async function listenSegAI(s,a,b,p){const src=aiSrc(s);if(!src)return;stopAll();TLMODE=null;listenPaint();const me=++RUN;document.querySelectorAll(".tlcap .ph.play").forEach(x=>x.classList.remove("play"));if(p)p.classList.add("play");
+ A.onended=A.onerror=null;A.src=await audioURL(src);listenRate();const go=()=>{try{A.currentTime=a||0}catch(e){}A.play().catch(()=>{})};if(A.readyState>=1)go();else A.addEventListener("loadedmetadata",go,{once:true});
+ const tick=()=>{if(me!=RUN){if(p)p.classList.remove("play");return}if((b!=null&&A.currentTime>=b)||A.ended){if(me==RUN&&b!=null)A.pause();if(p)p.classList.remove("play");return}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 async function listenSeg(s,a,b,p){stopAll();TLMODE=null;listenPaint();const me=++RUN;document.querySelectorAll(".tlcap .ph.play").forEach(x=>x.classList.remove("play"));if(p)p.classList.add("play");
  A.onended=A.onerror=null;A.src=await audioURL(s.oa);listenRate();const go=()=>{try{A.currentTime=a||0}catch(e){}A.play().catch(()=>{})};if(A.readyState>=1)go();else A.addEventListener("loadedmetadata",go,{once:true});
  const tick=()=>{if(me!=RUN){if(p)p.classList.remove("play");return}if((b!=null&&A.currentTime>=b)||A.ended){if(me==RUN&&b!=null)A.pause();if(p)p.classList.remove("play");return}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
@@ -821,14 +829,15 @@ function wireTopicListen(fold){if(!document.getElementById("tlisten"))return;dro
  for(const id of ["tla","tlb"])$(id).addEventListener("input",()=>{const r=vals();err(r.ok?"":r.msg);if(r.ok){try{localStorage.setItem("nova_tl_"+fold,JSON.stringify({a:r.a,b:r.b}))}catch(e){}chip()}});
  $("tlisten").addEventListener("toggle",()=>{try{sessionStorage.setItem("nova_tl_open_"+fold,$("tlisten").open?"1":"0")}catch(e){}});
  let hid=localStorage.getItem("rd_hid")=="1";const cap=$("tlcap");if(hid&&cap)cap.classList.add("hide");if($("hid"))$("hid").classList.toggle("on",hid);
- TLDD=localStorage.getItem("rd_dd")=="1";if($("dd"))$("dd").classList.toggle("on",TLDD);if($("loop"))$("loop").classList.toggle("on",SENTLOOP);
+ TLDD=localStorage.getItem("rd_dd")=="1";if($("dd"))$("dd").classList.toggle("on",TLDD);TLAIDD=localStorage.getItem("rd_aidd")=="1";if(TLDD&&TLAIDD)TLAIDD=false;if($("aidd"))$("aidd").classList.toggle("on",TLAIDD);if($("loop"))$("loop").classList.toggle("on",SENTLOOP);
  $("stp").onclick=()=>{stopAll();TLMODE=null;listenPaint();const e=$("st");if(e)e.textContent="";document.querySelectorAll(".li.cur").forEach(x=>x.classList.remove("cur"));listenCaption(null)};
  $("bk5").onclick=listenRewind;
  $("rnggo").onclick=()=>listenStart(fold,false);$("rloop").onclick=()=>listenStart(fold,true);
  $("spd").onclick=()=>{TLSI=(TLSI+1)%3;A.playbackRate=TLSP[TLSI];A.defaultPlaybackRate=TLSP[TLSI];$("spd").textContent="速度 "+TLSP[TLSI]+"x"};
  $("loop").onclick=()=>{SENTLOOP=!SENTLOOP;$("loop").classList.toggle("on",SENTLOOP)};
  $("hid").onclick=()=>{hid=!hid;cap.classList.toggle("hide",hid);$("hid").classList.toggle("on",hid);try{localStorage.setItem("rd_hid",hid?"1":"0")}catch(e){}};
- if($("dd"))$("dd").onclick=()=>{TLDD=!TLDD;$("dd").classList.toggle("on",TLDD);try{localStorage.setItem("rd_dd",TLDD?"1":"0")}catch(e){}listenCaption(TLCAP)}}
+ if($("dd"))$("dd").onclick=()=>{TLDD=!TLDD;if(TLDD){TLAIDD=false;if($("aidd"))$("aidd").classList.remove("on");try{localStorage.setItem("rd_aidd","0")}catch(e){}}$("dd").classList.toggle("on",TLDD);try{localStorage.setItem("rd_dd",TLDD?"1":"0")}catch(e){}listenCaption(TLCAP)};
+ if($("aidd"))$("aidd").onclick=()=>{TLAIDD=!TLAIDD;if(TLAIDD){TLDD=false;if($("dd"))$("dd").classList.remove("on");try{localStorage.setItem("rd_dd","0")}catch(e){}}$("aidd").classList.toggle("on",TLAIDD);try{localStorage.setItem("rd_aidd",TLAIDD?"1":"0")}catch(e){}listenCaption(TLCAP)}}
 function catItemRow(x,k){return `<div class="lw"><button class="li" data-k="${k}" data-tid="${esc(x.id)}"><span class="tt">${x.kind=="m"?"🎵 ":""}${esc(x.title)}<span class="sb">${esc(x.sub)}</span></span></button></div>`}
 function navalGroups(secId){if(!secId||FOLDN[secId]===1)return false;return navalSectionIds().includes(secId)}
 function tfOpen(id,def){try{const s=localStorage.getItem("nova_tf_"+id);if(s==null)return def;return s==="1"}catch(e){return def}}
@@ -962,10 +971,10 @@ function rdGapWait(ms,alive){if(!(ms>0))return Promise.resolve(alive());
 function podHL(t,ws){const R=[];ws.forEach(w=>{const q=String(w||"").trim();if(!q)return;const re=new RegExp("\\b"+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s+")+"\\b","i");const m=re.exec(t);if(m&&!R.some(r=>m.index<r[1]&&r[0]<m.index+m[0].length))R.push([m.index,m.index+m[0].length])});
  R.sort((a,b)=>a[0]-b[0]);let out="",at=0;R.forEach(([a,b])=>{out+=esc(t.slice(at,a))+'<b class="pkw">'+esc(t.slice(a,b))+"</b>";at=b});return out+esc(t.slice(at))}
 function viewReading(d,rid){rid=rid||d.id||"";window._rdRid=rid;rdOwn=-1;const SP=[1,.85,.75];let si=0,cur=-1;const F={loop:false,shad:false,hid:localStorage.getItem("rd_hid")=="1"};
- const rows=rdRows(d),hasDD=rows.some(x=>x.s.seg&&x.s.oa),lucaRd=/^(podcast_|scary_)/.test(rid),podRd=/^podcast_/.test(rid);
+ const rows=rdRows(d),hasDD=rows.some(x=>x.s.seg&&x.s.oa),isDealer=/^dealer_/.test(rid),hasAIDD=!isDealer&&rows.some(x=>aiSrc(x.s)&&x.s.aseg&&x.s.aseg.length),lucaRd=/^(podcast_|scary_)/.test(rid),podRd=/^podcast_/.test(rid);
  const showN=i=>{const r=rows.find(x=>x.i===i);return (r?r.n:i)+1};
  let gap=0;try{const n=+localStorage.getItem("rd_luca_gap");if(RD_GAPS.includes(n))gap=n}catch(e){}
- V.innerHTML=`<div class="bar rdbar"><button id="stp">■ 停止</button><button id="bk5" type="button">倒退5秒</button><button id="rnggo" type="button" class="org">原声连播</button><button id="rloop" type="button" class="org">🔁 原声循环</button><button id="spd">速度 1x</button><button id="loop">单句循环</button>${lucaRd?'<button type="button" id="lgap">停顿 0秒</button>':""}<button id="hid">隐藏文字</button>${hasDD?'<button id="dd" class="org">👆 点读</button>':""}</div><div class="status" id="st"></div><div id="ss"></div>`;
+ V.innerHTML=`<div class="bar rdbar"><button id="stp">■ 停止</button><button id="bk5" type="button">倒退5秒</button><button id="rnggo" type="button" class="org">原声连播</button><button id="rloop" type="button" class="org">🔁 原声循环</button><button id="spd">速度 1x</button><button id="loop">单句循环</button>${lucaRd?'<button type="button" id="lgap">停顿 0秒</button>':""}<button id="hid">隐藏文字</button>${hasDD?'<button id="dd" class="org">👆 点读</button>':""}${hasAIDD?'<button type="button" id="aidd" class="org">AI点读</button>':""}</div><div class="status" id="st"></div><div id="ss"></div>`;
  const ss=document.getElementById("ss"),st=x=>document.getElementById("st").textContent=x;
  let lastH="";rows.forEach(({s,i,n})=>{const e=document.createElement("div");e.className="s "+String(s.sp||"").toLowerCase();e.id="s"+i;if(podRd&&s.h&&s.h!==lastH){const hh=document.createElement("h3");hh.className="pcat";hh.textContent=s.h;ss.appendChild(hh)}if(podRd)lastH=s.h||"";
   e.classList.toggle("lit",sunHas(rid,i));e.innerHTML=`<div class="body"><div class="who"><span class="sno" aria-label="第${n+1}句">${n+1}</span><button class="sun" aria-label="标记重点" aria-pressed="${sunHas(rid,i)}">☀</button>${esc(rdWho(s.sp))}</div><div class="fr"><div class="t"></div>${s.oa&&s.a!==s.oa?'<button class="osb ai" aria-label="AI 朗读">🤖 AI</button>':""}</div>${s.oa?`<button class="fhere" type="button" data-f="${i}" aria-label="从这里开始连播">从这里开始听 ▸</button>`:""}${s.zh?'<div class="zhb"><div class="zhe"></div><div class="zht"></div>'+((s.bkw||s.gloss||[]).length||(s.bkc||[]).length?'<div class="gl">'+((s.bkw||s.gloss||[]).length?'<div class="glh">生词</div>':'')+(s.bkw||s.gloss||[]).map((g,gk)=>`<div class="gli"><button class="gls" data-w="${esc(g[0])}"${s.bkwa&&s.bkwa[gk]?` data-a="${esc(s.bkwa[gk])}"`:""}>🔊</button><b>${esc(g[0])}</b> · <i>${esc(g[1])} ${({"n.":"名词","v.":"动词","adj.":"形容词","adv.":"副词","phr.":"短语","conj.":"连词","int.":"感叹词"})[g[1]]||""}</i> · ${esc(g[2])}${g[4]?`<div class="glg">${esc(g[3])} 底层逻辑：${esc(g[4])}</div>`:""}</div>`).join("")+((s.bkc||[]).length?'<div class="glh">搭配 · Chunks</div>'+s.bkc.map(c=>`<div class="gli glc"><button class="gls" data-w="${esc(c[0])}">🔊</button><b>${esc(c[0])}</b> · ${esc(c[1])}</div>`).join(""):'')+'</div>':"")+'</div>':""}</div><button class="p">▶</button>`;
@@ -1012,15 +1021,22 @@ function viewReading(d,rid){rid=rid||d.id||"";window._rdRid=rid;rdOwn=-1;const S
  if(F.hid){ss.classList.add("hide");$("hid").classList.add("on")}
  // 👆 点读: tap a phrase (split at Naval's breath pauses) to play just that original-audio segment.
  // The back copies the same English (.zhe, above 中文) and the same segments; 播放原句 stays the single .p control.
- if($("dd")){let DD=localStorage.getItem("rd_dd")=="1";
-  const fill=(t,s,i)=>{if(!DD||!s.seg||!s.oa){t.textContent=s.t;return}const w=s.t.split(/\s+/);t.textContent="";
+ if($("dd")||$("aidd")){let DD=localStorage.getItem("rd_dd")=="1",AIDD=localStorage.getItem("rd_aidd")=="1";if(DD&&AIDD)AIDD=false;
+  const fill=(t,s,i)=>{if(AIDD&&s.aseg&&s.aseg.length&&aiSrc(s)){const w=s.t.split(/\s+/);t.textContent="";
+    s.aseg.forEach(([x,y,a,b],k)=>{const p=document.createElement("span");p.className="ph"+(k%2?" alt":"");p.textContent=w.slice(x,y+1).join(" ");p.dataset.s=i;p.dataset.k=k;
+     p.onclick=ev=>{ev.stopPropagation();playSegAI(i,k,p)};t.appendChild(p);if(k<s.aseg.length-1)t.appendChild(document.createTextNode(" "))});return}
+   if(!DD||!s.seg||!s.oa){t.textContent=s.t;return}const w=s.t.split(/\s+/);t.textContent="";
    s.seg.forEach(([x,y,a,b],k)=>{const p=document.createElement("span");p.className="ph"+(k%2?" alt":"");p.textContent=w.slice(x,y+1).join(" ");p.dataset.s=i;p.dataset.k=k;
     p.onclick=ev=>{ev.stopPropagation();playSeg(i,k,p)};t.appendChild(p);if(k<s.seg.length-1)t.appendChild(document.createTextNode(" "))})};
-  const ren=()=>{rows.forEach(({s,i})=>{document.querySelectorAll("#s"+i+" .fr .t,#s"+i+" .zhe").forEach(t=>fill(t,s,i))});$("dd").classList.toggle("on",DD)};
+  const ren=()=>{rows.forEach(({s,i})=>{document.querySelectorAll("#s"+i+" .fr .t,#s"+i+" .zhe").forEach(t=>fill(t,s,i))});if($("dd"))$("dd").classList.toggle("on",DD);if($("aidd"))$("aidd").classList.toggle("on",AIDD)};
   async function playSeg(i,k,p){stopAll();setAll(false);const me=RUN,s=d.sents[i],[,,a,b]=s.seg[k];mark(i);LASTBTN=$("dd");document.querySelectorAll(".ph.play").forEach(x=>x.classList.remove("play"));p.classList.add("play");st(`点读 · 第 ${showN(i)} 句 · 第 ${k+1}/${s.seg.length} 段`);
    A.onended=A.onerror=null;A.src=await audioURL(s.oa);A.playbackRate=1;const go=()=>{try{A.currentTime=a}catch(e){}A.play().catch(()=>{})};if(A.readyState>=1)go();else A.addEventListener("loadedmetadata",go,{once:true});
    const tick=()=>{if(me!=RUN){p.classList.remove("play");return}if(A.currentTime>=b||A.ended){A.pause();p.classList.remove("play");return}requestAnimationFrame(tick)};requestAnimationFrame(tick);window._dd={i,k,a,b,src:s.oa}}
-  $("dd").onclick=()=>{DD=!DD;try{localStorage.setItem("rd_dd",DD?"1":"0")}catch(e){}ren();st("")};ren()}
+  async function playSegAI(i,k,p){const s=d.sents[i],src=aiSrc(s);if(!src||!s.aseg||!s.aseg[k])return;stopAll();setAll(false);const me=RUN,[,,a,b]=s.aseg[k];mark(i);LASTBTN=$("aidd");document.querySelectorAll(".ph.play").forEach(x=>x.classList.remove("play"));p.classList.add("play");st(`AI点读 · 第 ${showN(i)} 句 · 第 ${k+1}/${s.aseg.length} 段`);
+   A.onended=A.onerror=null;A.src=await audioURL(src);A.playbackRate=1;const go=()=>{try{A.currentTime=a}catch(e){}A.play().catch(()=>{})};if(A.readyState>=1)go();else A.addEventListener("loadedmetadata",go,{once:true});
+   const tick=()=>{if(me!=RUN){p.classList.remove("play");return}if(A.currentTime>=b||A.ended){A.pause();p.classList.remove("play");return}requestAnimationFrame(tick)};requestAnimationFrame(tick);window._aidd={i,k,a,b,src}}
+  if($("dd"))$("dd").onclick=()=>{DD=!DD;if(DD)AIDD=false;try{localStorage.setItem("rd_dd",DD?"1":"0");if(DD)localStorage.setItem("rd_aidd","0")}catch(e){}ren();st("")};
+  if($("aidd"))$("aidd").onclick=()=>{AIDD=!AIDD;if(AIDD)DD=false;try{localStorage.setItem("rd_aidd",AIDD?"1":"0");if(AIDD)localStorage.setItem("rd_dd","0")}catch(e){}ren();st("")};ren()}
  $("spd").onclick=()=>{si=(si+1)%3;TLSI=si;A.playbackRate=SP[si];A.defaultPlaybackRate=SP[si];$("spd").textContent="速度 "+SP[si]+"x"};
  $("stp").onclick=()=>{stopAll();setAll(false);st("")};
  $("bk5").onclick=listenRewind;
@@ -1156,7 +1172,7 @@ function fcLinkOrig(d){const C=(d&&d.flash&&d.flash.cards)||[],S=(d&&d.sents)||[
 document.addEventListener("click",e=>{const b=e.target.closest(".fcorig");if(!b)return;e.stopPropagation();e.preventDefault();stopAll();LASTBTN=b;playSrc({oa:b.dataset.oa,oab:[0,null]},1,b)},true);
 function lgHTML(c){return c&&c.lg&&c.lg[1]?`<div class="row lgrow"><div class="tx"><span class="lab lg">底层逻辑</span>${c.lg[0]?`<span class="lge">${esc(c.lg[0])}</span> `:""}${esc(c.lg[1])}</div></div>`:""}
 function ywHTML(src,full){if(!src)return "";const t=full&&src.ft?src.ft:src.t;const hl=full&&src.ft&&src.fhl?src.fhl:(src.hl||[-1,-1]);const[a,b]=hl;const who=src.sp=="Naval"?"Naval":src.sp=="Luca"?"Luca":(PPMODE&&src.sp)?src.sp:"Chris";
- return `<span class="lab yw">原文</span>${dsegHTML(t,[a,b],t==(src.ft||src.t)?src.sg:null)} <span class="ywsp">— ${who}</span>`}
+ return `<span class="lab yw">原文</span><span class="ywtxt">${dsegHTML(t,[a,b],t==(src.ft||src.t)?src.sg:null)}</span>${(t==(src.ft||src.t)&&src.asg&&src.asg.length)?`<span class="ywai-txt" hidden>${disegHTML(t,[a,b],src.asg)}</span><button type="button" class="org ywai" aria-pressed="false">AI点读</button>`:""} <span class="ywsp">— ${who}</span>`}
 // 点读 for every 原文/原句 render (②③④⑤⑥🧠): sg=[[charStart,charEnd,clip,t0,t1|null],…] over the displayed text (build/src_orig.py).
 // Each segment is a .dseg span; tap = play just that stretch of the original audio (highlighted while playing). hl=[a,b] stays bold.
 function dsegHTML(t,hl,sg,hlText){const[a,b]=hl||[-1,-1];const part=(s,e)=>{if(e<=s)return "";const x=Math.max(s,a),y=Math.min(e,b);if(a<0||x>=y)return esc(t.slice(s,e));
@@ -1164,9 +1180,21 @@ function dsegHTML(t,hl,sg,hlText){const[a,b]=hl||[-1,-1];const part=(s,e)=>{if(e
  if(!sg||!sg.length)return part(0,t.length);let h="",p=0;
  for(const[s,e,c,t0,t1]of sg){if(s<p||e>t.length)continue;h+=part(p,s)+`<span class="dseg" data-c="${esc(c)}" data-a="${t0}" data-b="${t1==null?"":t1}">${part(s,e)}</span>`;p=e}
  return h+part(p,t.length)}
+function disegHTML(t,hl,sg,hlText){const[a,b]=hl||[-1,-1];const part=(s,e)=>{if(e<=s)return "";const x=Math.max(s,a),y=Math.min(e,b);if(a<0||x>=y)return esc(t.slice(s,e));
+  return esc(t.slice(s,x))+(hlText==null?`<b class="ywb">${esc(t.slice(x,y))}</b>`:x==a?`<b class="ywb">${esc(hlText)}</b>`:"")+esc(t.slice(y,e))};
+ if(!sg||!sg.length)return part(0,t.length);let h="",p=0;
+ for(const[s,e,c,t0,t1]of sg){if(s<p||e>t.length)continue;h+=part(p,s)+`<span class="diseg" data-c="${esc(c)}" data-a="${t0}" data-b="${t1==null?"":t1}">${part(s,e)}</span>`;p=e}
+ return h+part(p,t.length)}
 document.addEventListener("click",async ev=>{const s=ev.target.closest&&ev.target.closest(".dseg");if(!s)return;ev.stopPropagation();ev.preventDefault();
  document.querySelectorAll("audio").forEach(x=>{try{x.pause()}catch(e){}});stopAll();document.querySelectorAll(".dseg.dplay").forEach(x=>x.classList.remove("dplay"));
  s.classList.add("dplay");window._dseg={c:s.dataset.c,a:+s.dataset.a,b:s.dataset.b===""?null:+s.dataset.b};
+ await playSrc({oa:s.dataset.c,oab:[+s.dataset.a,s.dataset.b===""?null:+s.dataset.b]},1);s.classList.remove("dplay")},true);
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest(".ywai");if(!b)return;ev.preventDefault();ev.stopPropagation();
+ const wrap=b.parentElement,on=b.getAttribute("aria-pressed")!="true";b.setAttribute("aria-pressed",on?"true":"false");b.classList.toggle("on",on);
+ const orig=wrap&&wrap.querySelector(".ywtxt"),ai=wrap&&wrap.querySelector(".ywai-txt");if(orig)orig.hidden=!!on;if(ai)ai.hidden=!on},true);
+document.addEventListener("click",async ev=>{const s=ev.target.closest&&ev.target.closest(".diseg");if(!s)return;ev.stopPropagation();ev.preventDefault();
+ document.querySelectorAll("audio").forEach(x=>{try{x.pause()}catch(e){}});stopAll();document.querySelectorAll(".diseg.dplay").forEach(x=>x.classList.remove("dplay"));
+ s.classList.add("dplay");window._diseg={c:s.dataset.c,a:+s.dataset.a,b:s.dataset.b===""?null:+s.dataset.b};
  await playSrc({oa:s.dataset.c,oab:[+s.dataset.a,s.dataset.b===""?null:+s.dataset.b]},1);s.classList.remove("dplay")},true);
 // ---------- 英英解释 (TTS fallback): same entry list as Naval 英英, read aloud with speechSynthesis (no long audio file) ----------
 let eeRate=1;
@@ -1517,6 +1545,18 @@ function dtSegList(s){const g=s&&s.seg;if(!s||!s.oa||!Array.isArray(g))return []
  return g.filter(z=>Array.isArray(z)&&z.length>=4&&z[3]!=null&&+z[3]>+z[2])}
 function dtSegClear(){document.querySelectorAll(".dtseg").forEach(x=>x.classList.remove("on","playing"))}
 // Same window as viewReading playSeg: seek s.oa to t0, pause at t1. Buttons stay answer-blind.
+function playDtSegAI(s,k,btn){const z=(s.aseg||[])[k];if(!z||!aiSrc(s))return Promise.resolve(false);const a=+z[2],b=+z[3],src=aiSrc(s);
+ stopAll();const me=RUN;dtSegClear();if(btn){btn.classList.add("on");LASTBTN=btn}
+ return audioURL(src).then(url=>new Promise(res=>{if(me!=RUN)return res(false);let done=false;
+  const fin=v=>{if(done)return;done=true;A.removeEventListener("playing",onplay);if(btn)btn.classList.remove("on","playing");res(v)};
+  A.onended=A.onerror=null;A.defaultPlaybackRate=dtRate();A.src=url;applyDtRate();let live=false;const t0=performance.now();
+  const arm=()=>{try{A.currentTime=a}catch(e){}applyDtRate();const q=A.play();if(q&&q.then)q.then(()=>{if(me==RUN)applyDtRate()}).catch(()=>{if(me==RUN)fin(false)});else if(q&&q.catch)q.catch(()=>{if(me==RUN)fin(false)})};
+  const onplay=()=>{live=true};A.addEventListener("playing",onplay);
+  if(A.readyState>=1)arm();else A.addEventListener("loadedmetadata",arm,{once:true});
+  const tick=()=>{if(me!=RUN)return fin(false);
+   if(!live||A.currentTime+0.05<a){if(performance.now()-t0>8000||(live&&performance.now()-t0>2500&&A.currentTime+0.05<a))return fin(false);return requestAnimationFrame(tick)}
+   if(A.currentTime>=b||A.ended){A.pause();return fin(true)}
+   requestAnimationFrame(tick)};requestAnimationFrame(tick)}))}
 function playSegOA(s,k,btn){const z=dtSegList(s)[k];if(!z)return Promise.resolve(false);const a=+z[2],b=+z[3];
  stopAll();const me=RUN;dtSegClear();if(btn){btn.classList.add("on");LASTBTN=btn}
  return audioURL(s.oa).then(url=>new Promise(res=>{if(me!=RUN)return res(false);let done=false;
@@ -1555,7 +1595,7 @@ function viewDictation(d,it){const SP=[1,.85,.75];let spi=0;dtRate=()=>SP[spi];c
   const segs=dtSegList(s);
   V.innerHTML=`${dqHTML({go:false})}<div class="card dtcard${lit?" sunon":""}"><div class="dtmeta"><span class="sno">${pos+1} / ${sents.length}</span><button type="button" class="sun" id="dtsun" aria-label="标记重点" aria-pressed="${lit}">☀</button>${who?`<span class="dtwho">${esc(who)}</span>`:""}</div>
    <div class="dtplay"><button class="big" id="dtplay" type="button" aria-label="播放原声">▶</button><div class="dtplab">原声</div><div class="bar dtbar"><button type="button" id="dtspd" aria-label="播放速度 ${SP[spi]}x">${spLab()}</button></div></div>
-   ${segs.length?`<div class="dtsegs"><div class="dtplab">👆 点读原声</div><div class="dtsegrow" role="group" aria-label="点读原声">${segs.map((_,k)=>`<button type="button" class="dtseg" data-k="${k}" aria-label="第${k+1}段">第${k+1}段</button>`).join("")}</div></div>`:""}
+   ${segs.length?`<div class="dtsegs"><div class="dtplab">👆 点读原声${(s.aseg&&s.aseg.length&&aiSrc(s))?` <button type="button" class="org" id="aidd">AI点读</button>`:""}</div><div class="dtsegrow" id="dtsegrow" role="group" aria-label="点读原声">${segs.map((_,k)=>`<button type="button" class="dtseg" data-k="${k}" aria-label="第${k+1}段">第${k+1}段</button>`).join("")}</div>${(s.aseg&&s.aseg.length&&aiSrc(s))?`<div class="dtsegrow" id="dtairow" hidden role="group" aria-label="AI点读">${s.aseg.map((_,k)=>`<button type="button" class="dtsegai" data-k="${k}" aria-label="AI第${k+1}段">第${k+1}段</button>`).join("")}</div>`:""}</div>`:""}
    <textarea id="dtin" class="dtin" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="在这里写下听到的整句"></textarea>
    <div class="dtact"><button class="btn" id="dthint" type="button">中文提示</button><button class="wide flip" id="dtok" type="button">检查</button></div>
    <div id="dthz" class="dthz" hidden></div><div id="dtfb"></div></div>
@@ -1565,6 +1605,8 @@ function viewDictation(d,it){const SP=[1,.85,.75];let spi=0;dtRate=()=>SP[spi];c
   playBtn.onclick=()=>{dtSegClear();stopAll();playOA(s.oa,playBtn)};
   document.getElementById("dtspd").onclick=()=>{spi=(spi+1)%SP.length;applyDtRate();const b=document.getElementById("dtspd");b.textContent=spLab();b.setAttribute("aria-label","播放速度 "+SP[spi]+"x")};
   document.querySelectorAll(".dtseg").forEach(b=>b.onclick=()=>playSegOA(s,+b.dataset.k,b));
+  document.querySelectorAll(".dtsegai").forEach(b=>b.onclick=()=>playDtSegAI(s,+b.dataset.k,b));
+  (function(){const b=document.getElementById("aidd"),row=document.getElementById("dtsegrow"),ai=document.getElementById("dtairow");if(!b||!ai)return;let on=localStorage.getItem("rd_aidd")=="1";const paint=()=>{b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");if(row)row.hidden=!!on;ai.hidden=!on};b.onclick=()=>{on=!on;try{localStorage.setItem("rd_aidd",on?"1":"0")}catch(e){}paint()};paint()})();
   document.getElementById("dthint").onclick=()=>{const z=document.getElementById("dthz");if(!s.zh){toast("这句没有中文");return}z.hidden=!z.hidden;if(!z.hidden)z.textContent=s.zh;document.getElementById("dthint").textContent=z.hidden?"中文提示":"收起中文"};
   const chk=()=>{const inp=document.getElementById("dtin"),typed=inp.value.trim(),fb=document.getElementById("dtfb");
    if(!typed){inp.classList.remove("shake");void inp.offsetWidth;inp.classList.add("shake");toast("先把听到的整句打出来");return}

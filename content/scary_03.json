@@ -1,250 +1,415 @@
 {
-"id": "scary_03",
-"type": "reading",
-"title": "03 Hazel Is Growling · 狗狗 Hazel 一直在低吼",
-"src": "BizarreBub · Scary Comp. 2021",
-"sents": [
-{
-"sp": "",
-"t": "A dog and her owner are both home alone when the following happens.",
-"zh": "一只狗和她的主人单独在家，接着发生了下面这件事。",
-"a": "audio/scary/s03_01.mp3",
-"oa": "audio/scary/s03_01.mp3",
-"d": 3.75,
-"seg": [
-[
-0,
-6,
-0.0,
-1.59
-],
-[
-7,
-12,
-1.59,
-3.75
-]
-]
-},
-{
-"sp": "",
-"t": "The owner who posted the video writes, \"Hazel has been growling for 10 minutes.",
-"zh": "发布视频的主人写道：“Hazel 已经低吼了 10 分钟。",
-"a": "audio/scary/s03_02.mp3",
-"oa": "audio/scary/s03_02.mp3",
-"d": 5.52,
-"seg": [
-[
-0,
-6,
-0,
-3.2
-],
-[
-7,
-13,
-3.2,
-5.52
-]
-]
-},
-{
-"sp": "",
-"t": "I checked the security cameras to see if someone was outside, but there wasn't.",
-"zh": "我查看了监控，看看外面有没有人，但并没有。",
-"a": "audio/scary/s03_03.mp3",
-"oa": "audio/scary/s03_03.mp3",
-"d": 4.33,
-"seg": [
-[
-0,
-10,
-0,
-2.98
-],
-[
-11,
-13,
-2.98,
-4.33
-]
-]
-},
-{
-"sp": "",
-"t": "So I decided to record her, as this isn't her normal behavior.\"",
-"zh": "所以我决定把她录下来，因为她平时不是这样的。”",
-"a": "audio/scary/s03_04.mp3",
-"oa": "audio/scary/s03_04.mp3",
-"d": 3.78,
-"seg": [
-[
-0,
-5,
-0,
-1.98
-],
-[
-6,
-11,
-1.98,
-3.78
-]
-]
-},
-{
-"sp": "",
-"t": "This is what was caught.",
-"zh": "这就是拍到的画面。",
-"a": "audio/scary/s03_05.mp3",
-"oa": "audio/scary/s03_05.mp3",
-"d": 2.05,
-"seg": [
-[
-0,
-4,
-0.0,
-2.05
-]
-]
-},
-{
-"sp": "Clip",
-"t": "If there are spirits here, I rebuke you in the name of Jesus Christ.",
-"zh": "如果这里有灵体，我奉耶稣基督的名斥责你。",
-"a": "audio/scary/s03_06.mp3",
-"oa": "audio/scary/s03_06.mp3",
-"d": 5.47,
-"seg": [
-[
-0,
-4,
-0.0,
-2.62
-],
-[
-5,
-13,
-2.62,
-5.47
-]
-]
-},
-{
-"sp": "Clip",
-"t": "You must leave. You're not welcome here.",
-"zh": "你必须离开，这里不欢迎你。",
-"a": "audio/scary/s03_07.mp3",
-"oa": "audio/scary/s03_07.mp3",
-"d": 3.16,
-"seg": [
-[
-0,
-2,
-0.0,
-1.12
-],
-[
-3,
-6,
-1.12,
-3.16
-]
-]
-},
-{
-"sp": "",
-"t": "What is Hazel seeing, and what might be the reason as to why she's growling?",
-"zh": "Hazel 看到了什么？她为什么会低吼？",
-"a": "audio/scary/s03_08.mp3",
-"oa": "audio/scary/s03_08.mp3",
-"d": 4.73,
-"seg": [
-[
-0,
-3,
-0,
-1.46
-],
-[
-4,
-14,
-1.46,
-4.73
-]
-]
-},
-{
-"sp": "",
-"t": "It's believed that dogs can see things, such as entities, that we can't.",
-"zh": "人们相信，狗能看到一些我们看不见的东西，比如某些“存在”。",
-"a": "audio/scary/s03_09.mp3",
-"oa": "audio/scary/s03_09.mp3",
-"d": 5.42,
-"seg": [
-[
-0,
-6,
-0,
-2.8
-],
-[
-7,
-9,
-2.8,
-3.8
-],
-[
-10,
-12,
-3.8,
-5.42
-]
-]
-},
-{
-"sp": "",
-"t": "But I'll let you decide as to whether or not she's actually seeing something.",
-"zh": "但她是否真的看到了什么，由你来判断。",
-"a": "audio/scary/s03_10.mp3",
-"oa": "audio/scary/s03_10.mp3",
-"d": 3.41,
-"seg": [
-[
-0,
-5,
-0.0,
-1.25
-],
-[
-6,
-13,
-1.25,
-3.41
-]
-]
-},
-{
-"sp": "",
-"t": "As always, feel free to let me know what you think.",
-"zh": "和往常一样，欢迎告诉我你的看法。",
-"a": "audio/scary/s03_11.mp3",
-"oa": "audio/scary/s03_11.mp3",
-"d": 3.15,
-"seg": [
-[
-0,
-1,
-0,
-1.19
-],
-[
-2,
-10,
-1.19,
-3.15
-]
-]
-}
-]
+  "id": "scary_03",
+  "type": "reading",
+  "title": "03 Hazel Is Growling · 狗狗 Hazel 一直在低吼",
+  "src": "BizarreBub · Scary Comp. 2021",
+  "sents": [
+    {
+      "sp": "",
+      "t": "A dog and her owner are both home alone when the following happens.",
+      "zh": "一只狗和她的主人单独在家，接着发生了下面这件事。",
+      "a": "audio/scary/s03_01.mp3",
+      "oa": "audio/scary/s03_01.mp3",
+      "d": 3.75,
+      "seg": [
+        [
+          0,
+          6,
+          0.0,
+          1.59
+        ],
+        [
+          7,
+          12,
+          1.59,
+          3.75
+        ]
+      ],
+      "ai": "audio/scary/s03_01.ai.mp3",
+      "aseg": [
+        [
+          0,
+          6,
+          0.0,
+          1.62
+        ],
+        [
+          7,
+          12,
+          1.62,
+          3.84
+        ]
+      ]
+    },
+    {
+      "sp": "",
+      "t": "The owner who posted the video writes, \"Hazel has been growling for 10 minutes.",
+      "zh": "发布视频的主人写道：“Hazel 已经低吼了 10 分钟。",
+      "a": "audio/scary/s03_02.mp3",
+      "oa": "audio/scary/s03_02.mp3",
+      "d": 5.52,
+      "seg": [
+        [
+          0,
+          6,
+          0,
+          3.2
+        ],
+        [
+          7,
+          13,
+          3.2,
+          5.52
+        ]
+      ],
+      "ai": "audio/scary/s03_02.ai.mp3",
+      "aseg": [
+        [
+          0,
+          6,
+          0.0,
+          2.1
+        ],
+        [
+          7,
+          13,
+          2.1,
+          4.44
+        ]
+      ]
+    },
+    {
+      "sp": "",
+      "t": "I checked the security cameras to see if someone was outside, but there wasn't.",
+      "zh": "我查看了监控，看看外面有没有人，但并没有。",
+      "a": "audio/scary/s03_03.mp3",
+      "oa": "audio/scary/s03_03.mp3",
+      "d": 4.33,
+      "seg": [
+        [
+          0,
+          10,
+          0,
+          2.98
+        ],
+        [
+          11,
+          13,
+          2.98,
+          4.33
+        ]
+      ],
+      "ai": "audio/scary/s03_03.ai.mp3",
+      "aseg": [
+        [
+          0,
+          10,
+          0.0,
+          2.94
+        ],
+        [
+          11,
+          13,
+          2.94,
+          4.3
+        ]
+      ]
+    },
+    {
+      "sp": "",
+      "t": "So I decided to record her, as this isn't her normal behavior.\"",
+      "zh": "所以我决定把她录下来，因为她平时不是这样的。”",
+      "a": "audio/scary/s03_04.mp3",
+      "oa": "audio/scary/s03_04.mp3",
+      "d": 3.78,
+      "seg": [
+        [
+          0,
+          5,
+          0,
+          1.98
+        ],
+        [
+          6,
+          11,
+          1.98,
+          3.78
+        ]
+      ],
+      "ai": "audio/scary/s03_04.ai.mp3",
+      "aseg": [
+        [
+          0,
+          5,
+          0.0,
+          1.68
+        ],
+        [
+          6,
+          11,
+          1.68,
+          3.86
+        ]
+      ]
+    },
+    {
+      "sp": "",
+      "t": "This is what was caught.",
+      "zh": "这就是拍到的画面。",
+      "a": "audio/scary/s03_05.mp3",
+      "oa": "audio/scary/s03_05.mp3",
+      "d": 2.05,
+      "seg": [
+        [
+          0,
+          4,
+          0.0,
+          2.05
+        ]
+      ],
+      "ai": "audio/scary/s03_05.ai.mp3",
+      "aseg": [
+        [
+          0,
+          4,
+          0.0,
+          1.3
+        ]
+      ]
+    },
+    {
+      "sp": "Clip",
+      "t": "If there are spirits here, I rebuke you in the name of Jesus Christ.",
+      "zh": "如果这里有灵体，我奉耶稣基督的名斥责你。",
+      "a": "audio/scary/s03_06.mp3",
+      "oa": "audio/scary/s03_06.mp3",
+      "d": 5.47,
+      "seg": [
+        [
+          0,
+          4,
+          0.0,
+          2.62
+        ],
+        [
+          5,
+          13,
+          2.62,
+          5.47
+        ]
+      ],
+      "ai": "audio/scary/s03_06.ai.mp3",
+      "aseg": [
+        [
+          0,
+          4,
+          0.0,
+          1.34
+        ],
+        [
+          5,
+          13,
+          1.34,
+          3.98
+        ]
+      ]
+    },
+    {
+      "sp": "Clip",
+      "t": "You must leave. You're not welcome here.",
+      "zh": "你必须离开，这里不欢迎你。",
+      "a": "audio/scary/s03_07.mp3",
+      "oa": "audio/scary/s03_07.mp3",
+      "d": 3.16,
+      "seg": [
+        [
+          0,
+          2,
+          0.0,
+          1.12
+        ],
+        [
+          3,
+          6,
+          1.12,
+          3.16
+        ]
+      ],
+      "ai": "audio/scary/s03_07.ai.mp3",
+      "aseg": [
+        [
+          0,
+          2,
+          0.0,
+          0.92
+        ],
+        [
+          3,
+          6,
+          0.92,
+          2.3
+        ]
+      ]
+    },
+    {
+      "sp": "",
+      "t": "What is Hazel seeing, and what might be the reason as to why she's growling?",
+      "zh": "Hazel 看到了什么？她为什么会低吼？",
+      "a": "audio/scary/s03_08.mp3",
+      "oa": "audio/scary/s03_08.mp3",
+      "d": 4.73,
+      "seg": [
+        [
+          0,
+          3,
+          0,
+          1.46
+        ],
+        [
+          4,
+          14,
+          1.46,
+          4.73
+        ]
+      ],
+      "ai": "audio/scary/s03_08.ai.mp3",
+      "aseg": [
+        [
+          0,
+          3,
+          0.0,
+          1.42
+        ],
+        [
+          4,
+          14,
+          1.42,
+          4.54
+        ]
+      ]
+    },
+    {
+      "sp": "",
+      "t": "It's believed that dogs can see things, such as entities, that we can't.",
+      "zh": "人们相信，狗能看到一些我们看不见的东西，比如某些“存在”。",
+      "a": "audio/scary/s03_09.mp3",
+      "oa": "audio/scary/s03_09.mp3",
+      "d": 5.42,
+      "seg": [
+        [
+          0,
+          6,
+          0,
+          2.8
+        ],
+        [
+          7,
+          9,
+          2.8,
+          3.8
+        ],
+        [
+          10,
+          12,
+          3.8,
+          5.42
+        ]
+      ],
+      "ai": "audio/scary/s03_09.ai.mp3",
+      "aseg": [
+        [
+          0,
+          6,
+          0.0,
+          2.21
+        ],
+        [
+          7,
+          9,
+          2.21,
+          3.06
+        ],
+        [
+          10,
+          12,
+          3.06,
+          4.34
+        ]
+      ]
+    },
+    {
+      "sp": "",
+      "t": "But I'll let you decide as to whether or not she's actually seeing something.",
+      "zh": "但她是否真的看到了什么，由你来判断。",
+      "a": "audio/scary/s03_10.mp3",
+      "oa": "audio/scary/s03_10.mp3",
+      "d": 3.41,
+      "seg": [
+        [
+          0,
+          5,
+          0.0,
+          1.25
+        ],
+        [
+          6,
+          13,
+          1.25,
+          3.41
+        ]
+      ],
+      "ai": "audio/scary/s03_10.ai.mp3",
+      "aseg": [
+        [
+          0,
+          5,
+          0.0,
+          1.16
+        ],
+        [
+          6,
+          13,
+          1.16,
+          3.5
+        ]
+      ]
+    },
+    {
+      "sp": "",
+      "t": "As always, feel free to let me know what you think.",
+      "zh": "和往常一样，欢迎告诉我你的看法。",
+      "a": "audio/scary/s03_11.mp3",
+      "oa": "audio/scary/s03_11.mp3",
+      "d": 3.15,
+      "seg": [
+        [
+          0,
+          1,
+          0,
+          1.19
+        ],
+        [
+          2,
+          10,
+          1.19,
+          3.15
+        ]
+      ],
+      "ai": "audio/scary/s03_11.ai.mp3",
+      "aseg": [
+        [
+          0,
+          1,
+          0.0,
+          0.73
+        ],
+        [
+          2,
+          10,
+          0.73,
+          2.9
+        ]
+      ]
+    }
+  ]
 }
