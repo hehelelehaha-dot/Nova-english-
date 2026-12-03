@@ -20,16 +20,16 @@ const dref = css.slice(css.indexOf(".dref{"));
 assert.ok(dref.length > 100);
 assert.doesNotMatch(dref, /#(00|0a|1a|2a)[0-9a-f]{2}[ef][0-9a-f]\b|blue/i);
 
-// shipped files: 7 question boards + 3 refs, all listed in the sw FILES with a hash; the old mock Part 1/2 boards are gone
+// shipped files: 8 question boards + 3 refs, all listed in the sw FILES with a hash; the old mock Part 1/2 boards are gone
 const files = JSON.parse(/FILES=(\[.*?\]);const HM/s.exec(sw)[1]);
-const need = [...Array(7)].map((_, i) => `content/dealer_${String(i + 5).padStart(2, "0")}.json.enc`)
+const need = [...Array(8)].map((_, i) => `content/dealer_${String(i + 5).padStart(2, "0")}.json.enc`)
   .concat(["dealer_ref_facts", "dealer_ref_vocab", "dealer_ref_wording"].map(n => `content/${n}.json.enc`));
 for (const f of need) { assert.ok(files.includes(f), f + " in sw FILES"); assert.ok(existsSync(new URL(f, root)), f + " exists"); }
 for (const f of ["content/dealer_01.json.enc", "content/dealer_02.json.enc"]) { assert.ok(!files.includes(f)); assert.ok(!existsSync(new URL(f, root))); }
 
-// audio: 86 new clips (lazy, not in sw FILES); old Part 1/2 clips removed
+// audio: 90 clips (86 + 4 supplement) (lazy, not in sw FILES); old Part 1/2 clips removed
 const aud = (b, n) => new URL(`content/audio/dealer/p${b}_${String(n).padStart(2, "0")}.mp3.enc`, root);
-const counts = {5: 14, 6: 14, 7: 16, 8: 6, 9: 16, 10: 16, 11: 4};
+const counts = {5: 14, 6: 14, 7: 16, 8: 6, 9: 16, 10: 16, 11: 4, 12: 4};
 for (const [b, n] of Object.entries(counts)) for (let i = 1; i <= n; i++) assert.ok(existsSync(aud(b, i)), `p${b}_${i}`);
 assert.ok(!existsSync(aud(1, 1)) && !existsSync(aud(2, 1)));
 assert.ok(!files.some(f => f.includes("audio/dealer/")));
