@@ -938,8 +938,12 @@ async function showItem(id){if(/^ch_t\d+$/.test(id)){location.replace("#/c/dicta
  if(it.dictation||(cat&&cat.id=="dictation"))return viewDictation(d,it);
  if(d.type=="chunks"){location.replace("#/c/dictation");return}
  if(d.type=="episode")return viewEpisode(d,id);
+ if(d.type=="ref")return viewRef(d);
  const view=({reading:viewReading,flash:viewFlash,words:viewWords,longaudio:viewLong})[d.type];
  if(view)view(d,id);else V.innerHTML=`<div class="done">这个内容打不开</div>`}
+// 荷官面试 reference block (type "ref"): a static table {heads,rows,note}, no audio. Cells are escaped plain text.
+function viewRef(d){const H=d.heads||[],R=d.rows||[],ipa=H.length==3&&/音标/.test(H[1]||"");
+ V.innerHTML=`<div class="card dref"><div class="drh">${esc(d.title||"")}</div><div class="dsrc">${esc(d.src||"")}</div><div class="dtw"><table class="${H.length==3?"c3":"c2"}"><thead><tr>${H.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${R.map(r=>`<tr>${r.map((c,i)=>`<td${ipa&&i==1?' class="dipa"':""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${d.note?`<div class="dnote">${esc(d.note)}</div>`:""}</div>`}
 // ---------- reading card ----------
 // 3D flip a reading card to its Chinese translation (size kept via min-height of the front)
 // The flip perspective follows the card width (flipPersp): a fixed 900px made a
@@ -2053,7 +2057,7 @@ function dqItemList(){const out=[],hid=it=>ORG.hidden[it.id]||(it.base&&ORG.hidd
  for(const b of scaryBoards())if(b&&!hid(b))out.push({fold:"Scary Comp. 2021",it:{id:"dt_"+b.id,base:b.id,title:b.title,data:b.data,dictation:1}});
  if(PPCAT){const pd=(PPCAT.categories||[]).find(c=>c.id=="dictation");
   for(const it of (pd&&pd.items)||[]){if(hid(it))continue;out.push({fold:(PPSY&&PPSY.name)||"Positive Psychology",it})}}
- for(const b of dealerBoards())if(b&&!hid(b))out.push({fold:"荷官面试 · Dealer Interview",it:{id:"dt_"+b.id,base:b.id,title:b.title,data:b.data,dictation:1}});
+ for(const b of dealerBoards())if(b&&b.kind!="ref"&&!hid(b))out.push({fold:"荷官面试 · Dealer Interview",it:{id:"dt_"+b.id,base:b.id,title:b.title,data:b.data,dictation:1}});
  return out}
 function dqDtHit(id){const m=/^dt_((scary|dealer)_\d+)$/.exec(id||"");if(!m)return null;const b=(m[2]=="scary"?scaryItem:dealerItem)(m[1]);
  return b?{it:{id,base:b.id,title:b.title,data:b.data,dictation:1,watch:b.watch},sec:m[2]+"_reading"}:null}
