@@ -1122,3 +1122,14 @@ html :is(#ss .s,.rost .li).flipping.flipping.flipping{transition:transform .22s 
 html :is(#ss .s,.rost .li).unflip.unflip.unflip{transition:none!important;transform:none;animation:unfl2 .24s cubic-bezier(.25,.6,.35,1)!important;filter:none!important}
 @keyframes unfl2{from{transform:perspective(var(--flipv,2400px)) rotateY(-90deg)}to{transform:perspective(var(--flipv,2400px)) rotateY(0)}}
 @media (prefers-reduced-motion:reduce){html :is(#ss .s,.rost .li).flipping.flipping.flipping,html :is(#ss .s,.rost .li).unflip.unflip.unflip{transition:none!important;animation:none!important;transform:none!important}}
+
+/* 荷官面试 reference tables (type ref). Colors inherit from the theme; borders are neutral translucent, no link blue. */
+.dref{max-width:640px}.dref .drh{font-size:19px;font-weight:800;text-align:center}.dref .dsrc{font-size:12px;opacity:.65;text-align:center;margin:3px 0 12px}
+.dref .dtw{overflow-x:auto;-webkit-overflow-scrolling:touch}.dref table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.dref th,.dref td{text-align:left;vertical-align:top;padding:8px 8px;border-bottom:1px solid rgba(128,128,128,.28)}
+.dref th{font-size:13px;font-weight:700;opacity:.75;white-space:nowrap}.dref td:first-child{font-weight:700}.dref .dipa{font-family:"Noto Sans","Segoe UI",system-ui,sans-serif;white-space:nowrap;opacity:.9}
+.dref .dnote{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(128,128,128,.12);font-size:14px;line-height:1.5}
+.dref table{table-layout:fixed}.dref td,.dref th{overflow-wrap:break-word}.dref td.dipa{overflow-wrap:anywhere}.dref table.c3{font-size:13.5px}.dref table.c3 td:first-child{font-size:13.5px}.dref table.c3 :is(th,td){padding:7px 5px}
+.dref table.c3 :is(th,td):nth-child(1){width:37%}.dref table.c3 :is(th,td):nth-child(2){width:34%}.dref table.c3 :is(th,td):nth-child(3){width:29%}
+.dref table.c2 :is(th,td):nth-child(1){width:38%}.dref .dipa{white-space:normal}
+html[data-theme=t6] .dref table.c3,html[data-theme=t6] .dref table.c3 td:first-child{font-size:12.5px}html[data-theme=t6] .dref table.c3 :is(th,td){padding:7px 3px}
