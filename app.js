@@ -930,6 +930,42 @@ async function viewEpisode(d){const url=await audioURL(d.audio);const sents=d.se
  // Lines with 中文 flip like the Naval ② reading cards (tap → English + 中文, tap again → back); ▶ still plays the line.
  ss.querySelectorAll(".s").forEach((e,i)=>{if(sents[i]&&sents[i].zh)e.onclick=()=>flipCard(e);else e.querySelector(".body").onclick=()=>playLine(i)})}
 
+// 荷官面试 long podcast (Nova 2026-12-04): a ~2.5 h episode stored as ~10-min part files (d.parts [{audio,start,dur}]) so the
+// iPhone PWA only fetches/decrypts the part it is playing (+ prefetches the next) instead of one huge file. One global timeline,
+// same player markup as viewEpisode; per-line ▶ seeks into the part and stops at the line's end (no per-line clip files).
+async function viewEpParts(d){const P=d.parts||[],sents=d.sents||[],R=[1,.85,.75];let ri=0,cur=-1,pi=-1,tok=0,stopAt=null,drag=false,want=false;dtRate=()=>R[ri];
+ const last=P[P.length-1]||{start:0,dur:0},T=d.dur||(last.start+last.dur)||1;
+ V.innerHTML=`<div class="player"><audio id="au" preload="auto"></audio><div class="skb"><span id="tc">0:00</span><input type="range" id="sk" min="0" max="${T}" step="0.1" value="0" aria-label="进度"><span id="td">${fmtC(T)}</span></div><div class="pb"><button class="p" id="pp" aria-label="播放/暂停">▶</button><button class="btn" id="bk">⟲ 10秒</button><button class="btn" id="sp">速度 1x</button><button class="btn" id="fw">10秒 ⟳</button></div></div><div id="ss"></div>`;
+ const au=document.getElementById("au"),ss=document.getElementById("ss"),r=document.getElementById("sk"),tc=document.getElementById("tc");wirePP(au);
+ const partAt=t=>{let k=0;for(let i=0;i<P.length;i++)if(t>=P[i].start)k=i;return k};
+ const gt=()=>pi<0?0:P[pi].start+(au.currentTime||0);
+ const ui=()=>{const g=drag?+r.value:gt();if(!drag)r.value=Math.min(g,T);tc.textContent=fmtC(g);r.style.setProperty("--pc",100*Math.min(g,T)/T+"%")};
+ // keep only the current and next part decrypted in memory
+ const trim=()=>{P.forEach((p,j)=>{if(j!==pi&&j!==pi+1&&blobCache[p.audio]){URL.revokeObjectURL(blobCache[p.audio]);delete blobCache[p.audio]}})};
+ const load=async(i,off,play)=>{const k=++tok;want=play;tc.textContent="加载中…";let url;try{url=await audioURL(P[i].audio)}catch(e){ui();return}if(k!==tok)return;
+  if(pi!==i||!au.src){pi=i;au.src=url;trim()}if(au.readyState<1){await new Promise(res=>{au.addEventListener("loadedmetadata",res,{once:true});au.addEventListener("error",res,{once:true})});if(k!==tok)return}
+  try{au.currentTime=Math.max(0,Math.min(off,(P[i].dur||off)-0.05))}catch(e){}au.playbackRate=R[ri];ui();if(want)au.play().catch(()=>{})};
+ const seekG=(t,play)=>{t=Math.max(0,Math.min(t,T-0.05));const i=partAt(t);const p=play==null?!au.paused:play;if(i===pi&&au.readyState>=1){au.currentTime=t-P[i].start;ui();if(p&&au.paused)au.play().catch(()=>{})}else load(i,t-P[i].start,p)};
+ document.getElementById("pp").onclick=()=>{if(pi<0){stopAll();stopAt=null;load(partAt(+r.value||0),(+r.value||0)-P[partAt(+r.value||0)].start,true)}else if(au.paused){stopAt=null;au.play().catch(()=>{})}else au.pause()};
+ r.addEventListener("input",()=>{drag=true;ui()});r.addEventListener("change",()=>{drag=false;stopAt=null;seekG(+r.value)});
+ let lastH="";sents.forEach((s,i)=>{if(s.h&&s.h!==lastH){const hh=document.createElement("h3");hh.className="pcat";hh.textContent=s.h;ss.appendChild(hh);lastH=s.h}const e=document.createElement("div");e.className="s";e.id="s"+i;
+  e.innerHTML=`<button class="p sm" type="button" data-i="${i}" aria-label="播放这一句">▶</button><div class="body"><div class="who">${esc(s.sp||"")}</div><div class="fr"><div class="t">${esc(s.t)}</div></div>${s.zh?`<div class="zhb"><div class="zhe">${esc(s.t)}</div><div class="zht">${esc(s.zh)}</div></div>`:""}<button class="fhere" type="button" data-f="${i}" aria-label="从这里开始听整集">从这里开始听 ▸</button></div>`;ss.appendChild(e)});
+ const paint=i=>{ss.querySelectorAll(".s.cur").forEach(x=>x.classList.remove("cur"));if(i>=0){const el=document.getElementById("s"+i);if(el){el.classList.add("cur");if(!au.paused&&stopAt==null)follow(el)}}};
+ const at=t=>{let lo=0,hi=sents.length-1,k=-1;while(lo<=hi){const m=(lo+hi)>>1;if(sents[m].start<=t){k=m;lo=m+1}else hi=m-1}return k};
+ au.addEventListener("play",()=>stopAll());
+ au.addEventListener("timeupdate",()=>{const g=gt();ui();if(stopAt!=null&&g>=stopAt){stopAt=null;au.pause()}const k=at(g);if(k!=cur){cur=k;paint(k)}
+  if(pi>=0&&pi+1<P.length&&P[pi].dur-(au.currentTime||0)<60&&!blobCache[P[pi+1].audio])audioURL(P[pi+1].audio).catch(()=>{})});
+ au.addEventListener("ended",()=>{if(stopAt!=null){stopAt=null;return}if(pi+1<P.length)load(pi+1,0,true)});
+ document.getElementById("bk").onclick=()=>seekG(gt()-10);
+ document.getElementById("fw").onclick=()=>seekG(gt()+10);
+ document.getElementById("sp").onclick=e=>{ri=(ri+1)%3;au.playbackRate=R[ri];e.target.textContent="速度 "+R[ri]+"x"};
+ const playLine=i=>{const s=sents[i];if(!s)return;stopAll();cur=-1;stopAt=s.end;paint(i);seekG(s.start,true)};
+ ss.querySelectorAll(".p[data-i]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();playLine(+b.dataset.i)});
+ const playFrom=i=>{const s=sents[i];if(!s)return;stopAll();stopAt=null;cur=-1;seekG(s.start,true)};
+ ss.querySelectorAll(".fhere[data-f]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();playFrom(+b.dataset.f)});
+ ss.querySelectorAll(".s").forEach((e,i)=>{if(sents[i]&&sents[i].zh)e.onclick=()=>flipCard(e);else e.querySelector(".body").onclick=()=>playLine(i)});
+ const off=()=>setTimeout(()=>{if(!au.isConnected){au.pause();removeEventListener("hashchange",off)}},0);addEventListener("hashchange",off)}
+
 async function showItem(id){if(/^ch_t\d+$/.test(id)){location.replace("#/c/dictation");return}
  let it,cat;for(const c of CAT.categories){const x=c.items.find(i=>i.id==id);if(x){it=x;cat=c}}
  if(!it){const P=podcastHit(id);if(P){it=P.it;cat={id:P.sec}}}if(!it){const K=talkHit(id);if(K){it=K.it;cat={id:K.sec}}}if(!it){const Q=scaryHit(id);if(Q){it=Q.it;cat={id:Q.sec}}}if(!it){const D=dealerHit(id);if(D){it=D.it;cat={id:D.sec}}}if(!it){const T=dqDtHit(id);if(T){it=T.it;cat={id:T.sec}}}
@@ -937,6 +973,7 @@ async function showItem(id){if(/^ch_t\d+$/.test(id)){location.replace("#/c/dicta
  setHeader(secT(cat&&cat.id,ttl(it)),true,it.watch||watchUrlFor(it.id||id));V.innerHTML=`<div class="done">加载中…</div>`;const d=await getJSON(it.data);
  if(it.dictation||(cat&&cat.id=="dictation"))return viewDictation(d,it);
  if(d.type=="chunks"){location.replace("#/c/dictation");return}
+ if(d.type=="episode"&&d.parts)return viewEpParts(d,id);
  if(d.type=="episode")return viewEpisode(d,id);
  if(d.type=="ref")return viewRef(d);
  const view=({reading:viewReading,flash:viewFlash,words:viewWords,longaudio:viewLong})[d.type];
