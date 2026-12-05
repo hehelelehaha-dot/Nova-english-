@@ -715,6 +715,7 @@ async function showHome(){document.documentElement.dataset.home="1";setHeader("N
  const mine=cs.filter(c=>!c.builtin);
  const mineHTML=mine.map(c=>studyTile({id:c.id,name:c.name,icon:c.icon||"📁",desc:c.desc||"我的分类",count:countOf(c.id),hash:"#/c/"+c.id,menu:`<button class="dots" data-m="${c.id}" aria-label="更多">⋯</button>`})).join("");
  V.innerHTML=`<div class="hero"><img src="assets/hero/avatar-sunflower-duck.png" alt=""><div class="hgreet"><b>Hi, Nova! 🌻</b></div><div class="sttwrap"><button id="stt" class="stt">${sttHTML()}</button><button type="button" id="csync" class="csync" aria-label="学习时长和今天听写云同步">☁ 登录</button></div><div class="hdate" id="yec">${yecHTML()}</div></div>${dqHTML({home:true})}<div class="folds">${foldHTML("naval","Naval",navalIds.length,naval)}${foldHTML("podcast","播客",PODCAST_DEF.length,podcast)}${foldHTML("talk","播客对话",TALK_DEF.length,talk)}${foldHTML("scary","Scary Comp. 2021",SCARY_DEF.length,scary)}${dealer?foldHTML("dealer","荷官面试 · Dealer Interview",DEALER_DEF.length,dealer):""}${ppsy?foldHTML("ppsy",(PPSY&&PPSY.name)||"Positive Psychology",PPSY_DEF.length,ppsy):""}</div>${mine.length?`<div class="tiles mine">${mineHTML}</div>`:""}`;
+ try{wxMount()}catch(e){}
  const qslot=V.querySelector(".fp-qslot");if(qslot)qslot.innerHTML=dqQuoteShell();if(typeof dqStarfallHome=="function")dqStarfallHome();if(typeof dqGoalHome=="function")dqGoalHome();
  const starAv=V.querySelector(".hero>img");if(starAv)starAv.onclick=ev=>{ev.preventDefault();playAvatarFx()};preloadStarRain();preloadStarRain2();preloadMaple();
  document.getElementById("stt").onclick=showTimeLog;if(window.novaCloudPaint)novaCloudPaint();hqStart();
@@ -1567,6 +1568,86 @@ function yearLeft(d){d=d||new Date();const y=d.getFullYear(),day=Date.UTC(y,d.ge
  return `<span class="hwk">还剩${N}周</span><span class="hwd">本周剩余${X}天</span>`}
 function yecHTML(){const d=new Date(),W="日一二三四五六";const day=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 周${W[d.getDay()]}`;return `<span class="hday">${day}</span>`}
 function updYec(){const e=document.getElementById("yec");if(e)e.innerHTML=yecHTML()}
+// WEATHER_START
+// Home sky follows the local weather. Location comes from the phone (asked once, when she
+// taps 📍 开启天气; coordinates are cached in nova_wx_loc and refreshed silently when the
+// permission is already granted). Weather is Open-Meteo (free, no key, CORS), cached 30 min
+// in nova_wx. The hero gets data-wx (clear/partly/cloudy/fog/drizzle/rain/snow/storm) and
+// data-wxt (day/dusk/night); on sky themes (paper, t6) a canvas over top-sky.png tints the sky
+// and animates clouds, rain, snow, fog, lightning, sun glow or stars. A chip shows 气温+天气.
+const WX_LOC="nova_wx_loc",WX_KEY="nova_wx",WX_TTL=30*60e3;
+function wxRead(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+function wxWrite(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function wxKind(c){c=c|0;if(c===0)return "clear";if(c<=2)return "partly";if(c===3)return "cloudy";if(c===45||c===48)return "fog";
+ if(c>=51&&c<=57)return "drizzle";if((c>=61&&c<=67)||(c>=80&&c<=82))return "rain";if((c>=71&&c<=77)||c===85||c===86)return "snow";if(c>=95)return "storm";return "cloudy"}
+const WX_ZH={clear:["☀️","晴"],partly:["⛅","多云"],cloudy:["☁️","阴"],fog:["🌫️","雾"],drizzle:["🌦️","小雨"],rain:["🌧️","雨"],snow:["❄️","雪"],storm:["⛈️","雷雨"]};
+const WX_ZH_CODE={1:"晴间多云",2:"多云",61:"小雨",63:"中雨",65:"大雨",80:"阵雨",81:"阵雨",82:"暴雨",71:"小雪",73:"中雪",75:"大雪",85:"阵雪",86:"大阵雪",66:"冻雨",67:"冻雨",56:"冻毛毛雨",57:"冻毛毛雨"};
+function wxTime(d){if(!d||!d.cur)return "day";if(!d.cur.is_day)return "night";
+ const now=Date.now(),near=t=>t&&Math.abs(now-new Date(t).getTime())<50*60e3;return near(d.rise)||near(d.set)?"dusk":"day"}
+function wxGeo(ask){return new Promise(res=>{if(!navigator.geolocation)return res(null);
+ const go=()=>navigator.geolocation.getCurrentPosition(p=>{const v={lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3),t:Date.now()};wxWrite(WX_LOC,v);res(v)},()=>res(null),{enableHighAccuracy:false,timeout:10000,maximumAge:6*3600e3});
+ if(ask)return go();
+ if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:"geolocation"}).then(r=>r.state==="granted"?go():res(null)).catch(()=>res(null));else res(null)})}
+async function wxLoad(ask){let loc=wxRead(WX_LOC);
+ if(ask||!loc||Date.now()-loc.t>6*3600e3){const g=await wxGeo(ask||!loc?ask:false);if(g)loc=g}
+ if(!loc)return null;
+ const c=wxRead(WX_KEY);if(!ask&&c&&Date.now()-c.t<WX_TTL&&Math.abs(c.lat-loc.lat)<.05&&Math.abs(c.lon-loc.lon)<.05)return c;
+ try{const u="https://api.open-meteo.com/v1/forecast?latitude="+loc.lat+"&longitude="+loc.lon+"&current=temperature_2m,weather_code,is_day,cloud_cover,wind_speed_10m&daily=sunrise,sunset&timezone=auto&forecast_days=1";
+  const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();
+  const d={t:Date.now(),lat:loc.lat,lon:loc.lon,cur:j.current,rise:j.daily&&j.daily.sunrise&&j.daily.sunrise[0],set:j.daily&&j.daily.sunset&&j.daily.sunset[0]};wxWrite(WX_KEY,d);return d}
+ catch(e){return c||null}}
+function wxChipHTML(d){if(!d||!d.cur)return navigator.geolocation?`<button type="button" class="hwx-chip hwx-ask" id="hwxc">📍 开启天气</button>`:"";
+ const k=wxKind(d.cur.weather_code),z=WX_ZH[k],night=wxTime(d)==="night",ic=night&&(k==="clear"||k==="partly")?(k==="clear"?"🌙":"☁️"):z[0];
+ return `<button type="button" class="hwx-chip" id="hwxc" aria-label="当前天气">${ic} ${Math.round(d.cur.temperature_2m)}° ${WX_ZH_CODE[d.cur.weather_code|0]||z[1]}</button>`}
+let WXRAF=0;
+function wxApply(hero,d){if(!hero||!hero.isConnected)return;const yec=hero.querySelector(".hdate");
+ let chip=hero.querySelector("#hwxc");const html=wxChipHTML(d);if(chip)chip.outerHTML=html;else if(yec&&html)yec.insertAdjacentHTML("beforeend",html);
+ chip=hero.querySelector("#hwxc");if(chip)chip.onclick=e=>{e.stopPropagation();chip.disabled=true;chip.textContent="📍 定位中…";wxLoad(true).then(nd=>{wxApply(hero,nd||d);if(!nd)toast("没拿到定位：请在系统设置里允许 Nova 使用位置")})};
+ if(!d||!d.cur){delete hero.dataset.wx;return}
+ const kind=wxKind(d.cur.weather_code),tm=wxTime(d);hero.dataset.wx=kind;hero.dataset.wxt=tm;wxSky(hero,kind,tm,d.cur)}
+function wxMount(){const hero=document.querySelector(".hero");if(!hero)return;const c=wxRead(WX_KEY);
+ if(c&&c.cur)wxApply(hero,c);else wxApply(hero,null);
+ wxLoad(false).then(d=>{if(d)wxApply(document.querySelector(".hero"),d)})}
+// Sky canvas. Only drawn on sky themes; other themes keep their card and just show the chip.
+function wxSkyTheme(){const r=document.documentElement;return r.classList.contains("pp")||r.dataset.theme==="t6"}
+function wxSky(hero,kind,tm,cur){if(WXRAF)cancelAnimationFrame(WXRAF);WXRAF=0;const old=hero.querySelector(".hwx");if(old)old.remove();
+ if(!wxSkyTheme())return;
+ const cv=document.createElement("canvas");cv.className="hwx";cv.setAttribute("aria-hidden","true");hero.prepend(cv);const ctx=cv.getContext("2d");
+ const reduce=fxReduced(),wind=Math.min(1,(cur.wind_speed_10m||8)/40);let W=0,H=0,D=1;
+ const fit=()=>{const r=hero.getBoundingClientRect();D=Math.min(2,devicePixelRatio||1);W=Math.max(1,r.width);H=Math.max(1,r.height);cv.width=W*D;cv.height=H*D};fit();
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+ const TINT={day:{clear:["rgba(255,214,140,.10)","rgba(255,255,255,0)"],partly:["rgba(0,0,0,0)","rgba(0,0,0,0)"],cloudy:["rgba(90,100,118,.38)","rgba(70,80,98,.30)"],fog:["rgba(196,204,214,.55)","rgba(170,180,192,.45)"],drizzle:["rgba(70,84,104,.42)","rgba(58,70,90,.38)"],rain:["rgba(44,56,76,.55)","rgba(36,46,64,.5)"],snow:["rgba(170,186,206,.38)","rgba(200,212,228,.35)"],storm:["rgba(24,28,44,.68)","rgba(20,22,36,.6)"]},
+  dusk:["rgba(255,140,80,.32)","rgba(110,60,120,.30)"],night:["rgba(8,14,36,.72)","rgba(4,8,24,.78)"]};
+ const tint=tm==="day"?TINT.day[kind]:tm==="dusk"?TINT.dusk:TINT.night;
+ const grey=["cloudy","drizzle","rain","storm","fog"].includes(kind),nCloud={clear:0,partly:3,cloudy:5,fog:2,drizzle:4,rain:5,snow:4,storm:5}[kind];
+ const cloudCol=tm==="night"?(grey?"58,64,82":"92,100,130"):grey?(kind==="storm"?"70,74,90":"150,158,172"):tm==="dusk"?"255,214,190":"255,255,255";
+ const puff=(c,s)=>{const o=document.createElement("canvas");o.width=s*2.4;o.height=s*1.4;const x=o.getContext("2d"),h=o.height;
+  // Every lobe stays inside the sprite (centre ± radius within bounds), so no straight edges.
+  [[.5,.6,.38],[.3,.62,.3],[.7,.62,.3],[.42,.52,.32],[.6,.5,.3]].forEach(([px,py,pr])=>{const R=Math.min(pr*h,py*h,(1-py)*h,px*o.width,(1-px)*o.width),g=x.createRadialGradient(px*o.width,py*h,0,px*o.width,py*h,R);g.addColorStop(0,"rgba("+c+",.9)");g.addColorStop(.6,"rgba("+c+",.45)");g.addColorStop(1,"rgba("+c+",0)");x.fillStyle=g;x.fillRect(0,0,o.width,o.height)});return o};
+ const clouds=Array.from({length:nCloud},(_,i)=>({im:puff(cloudCol,rnd(46,80)),x:rnd(-.2,1),y:rnd(-.18,.22),v:rnd(.006,.016)*(.5+wind),a:grey?rnd(.5,.8):rnd(.35,.6)}));
+ const rainN={drizzle:40,rain:90,storm:120}[kind]||0,snowN=kind==="snow"?60:0,starN=tm==="night"&&(kind==="clear"||kind==="partly")?50:0;
+ const drops=Array.from({length:rainN},()=>({x:rnd(0,1),y:rnd(0,1),l:rnd(8,16)*(kind==="drizzle"?.6:1),v:rnd(.9,1.4)}));
+ const flakes=Array.from({length:snowN},()=>({x:rnd(0,1),y:rnd(0,1),r:rnd(1,2.6),v:rnd(.06,.14),p:rnd(0,6)}));
+ const stars=Array.from({length:starN},()=>({x:rnd(0,1),y:rnd(0,.75),r:rnd(.5,1.4),p:rnd(0,6)}));
+ let flash=0,nextFlash=performance.now()+rnd(2500,6000),last=performance.now();cv.style.opacity="0";requestAnimationFrame(()=>cv.style.opacity="1");
+ const frame=now=>{if(!cv.isConnected){WXRAF=0;return}const r=hero.getBoundingClientRect();if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1)fit();
+  const dt=reduce?0:Math.min(.05,(now-last)/1000),t=now/1000;last=now;
+  ctx.setTransform(D,0,0,D,0,0);ctx.clearRect(0,0,W,H);
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,tint[0]);g.addColorStop(1,tint[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(tm==="day"&&(kind==="clear"||kind==="partly")){const sg=ctx.createRadialGradient(W*.86,H*.05,0,W*.86,H*.05,H*1.1);sg.addColorStop(0,"rgba(255,236,170,"+(.55+.06*Math.sin(t*.8))+")");sg.addColorStop(.35,"rgba(255,220,150,.18)");sg.addColorStop(1,"rgba(255,220,150,0)");ctx.fillStyle=sg;ctx.fillRect(0,0,W,H)}
+  if(tm==="night"&&(kind==="clear"||kind==="partly")){const mg=ctx.createRadialGradient(W*.84,H*.18,0,W*.84,H*.18,H*.5);mg.addColorStop(0,"rgba(255,246,220,.9)");mg.addColorStop(.12,"rgba(255,246,220,.55)");mg.addColorStop(.3,"rgba(200,210,255,.12)");mg.addColorStop(1,"rgba(200,210,255,0)");ctx.fillStyle=mg;ctx.fillRect(0,0,W,H);
+   for(const s of stars){ctx.fillStyle="rgba(255,250,235,"+(.45+.45*Math.sin(t*1.6+s.p))+")";ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,Math.PI*2);ctx.fill()}}
+  for(const c of clouds){c.x+=c.v*dt;if(c.x>1.15)c.x=-.4;ctx.globalAlpha=c.a;ctx.drawImage(c.im,c.x*W,c.y*H)}ctx.globalAlpha=1;
+  if(kind==="fog"){for(let i=0;i<3;i++){const y=H*(.35+i*.22)+Math.sin(t*.3+i)*6,fg=ctx.createLinearGradient(0,y-24,0,y+24);fg.addColorStop(0,"rgba(230,234,240,0)");fg.addColorStop(.5,"rgba(230,234,240,.35)");fg.addColorStop(1,"rgba(230,234,240,0)");ctx.fillStyle=fg;ctx.fillRect(0,y-24,W,48)}}
+  if(rainN){const sl=.18+wind*.25;ctx.strokeStyle=kind==="drizzle"?"rgba(210,222,240,.45)":"rgba(200,214,236,.55)";ctx.lineWidth=kind==="drizzle"?.8:1.1;ctx.beginPath();
+   for(const d of drops){d.y+=d.v*dt*(kind==="drizzle"?.7:1.3);d.x+=d.v*dt*sl*.5;if(d.y>1.05){d.y=-.05;d.x=rnd(-.1,1)}const x=d.x*W,y=d.y*H;ctx.moveTo(x,y);ctx.lineTo(x-d.l*sl,y-d.l)}ctx.stroke()}
+  if(snowN){ctx.fillStyle="rgba(255,255,255,.9)";for(const f of flakes){f.y+=f.v*dt;f.p+=dt;if(f.y>1.03){f.y=-.03;f.x=rnd(0,1)}ctx.beginPath();ctx.arc((f.x+Math.sin(f.p)*.012+wind*f.y*.05)*W,f.y*H,f.r,0,Math.PI*2);ctx.fill()}}
+  if(kind==="storm"&&!reduce){if(now>nextFlash){flash=1;nextFlash=now+rnd(3500,8000)}if(flash>0){ctx.fillStyle="rgba(230,236,255,"+(flash*.55)+")";ctx.fillRect(0,0,W,H);flash=Math.max(0,flash-dt*3.2)}}
+  if(!reduce&&!document.hidden)WXRAF=requestAnimationFrame(frame);else WXRAF=0};
+ WXRAF=requestAnimationFrame(frame);
+ if(!window._wxvis){window._wxvis=1;document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!WXRAF){const h=document.querySelector(".hero");const c=wxRead(WX_KEY);if(h&&c&&c.cur){if(Date.now()-c.t>WX_TTL)wxMount();else wxApply(h,c)}}})}}
+// WEATHER_END
+
 let _yecT;function schedYec(){clearTimeout(_yecT);const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,1);_yecT=setTimeout(()=>{updYec();schedYec()},m-n)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){updYec();schedYec()}});schedYec();
 

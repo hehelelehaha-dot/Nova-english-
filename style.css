@@ -1133,3 +1133,14 @@ html :is(#ss .s,.rost .li).unflip.unflip.unflip{transition:none!important;transf
 .dref table.c3 :is(th,td):nth-child(1){width:37%}.dref table.c3 :is(th,td):nth-child(2){width:34%}.dref table.c3 :is(th,td):nth-child(3){width:29%}
 .dref table.c2 :is(th,td):nth-child(1){width:38%}.dref .dipa{white-space:normal}
 html[data-theme=t6] .dref table.c3,html[data-theme=t6] .dref table.c3 td:first-child{font-size:12.5px}html[data-theme=t6] .dref table.c3 :is(th,td){padding:7px 3px}
+
+/* Home weather: the sky canvas sits under the hero content; the chip sits on the date line. */
+.hero{position:relative}
+html .hero>.hwx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;transition:opacity .9s ease;border-radius:inherit}
+html .hero>:not(.hwx){position:relative;z-index:1}
+html .hero .hdate{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hwx-chip{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;background:rgba(245,197,24,.18);color:#6b4e12;-webkit-tap-highlight-color:transparent}
+.hwx-chip:disabled{opacity:.7}
+html:is(.pp,[data-theme=t6],[data-theme=t3]) .hwx-chip{background:rgba(12,16,30,.38);color:#F6EEDD}
+html.pp .hero .hwx-chip{color:#F6EEDD!important}
+html.pp .hero[data-wx] :is(.hgreet b,.hdate .hday),html[data-theme=t6] .hero[data-wx] :is(.hgreet b,.hdate .hday){text-shadow:0 1px 6px rgba(8,14,34,.55),0 0 2px rgba(8,14,34,.4)}
