@@ -1144,3 +1144,4 @@ html .hero .hdate{display:flex;align-items:center;justify-content:space-between;
 html:is(.pp,[data-theme=t6],[data-theme=t3]) .hwx-chip{background:rgba(12,16,30,.38);color:#F6EEDD}
 html.pp .hero .hwx-chip{color:#F6EEDD!important}
 html.pp .hero[data-wx] :is(.hgreet b,.hdate .hday),html[data-theme=t6] .hero[data-wx] :is(.hgreet b,.hdate .hday){text-shadow:0 1px 6px rgba(8,14,34,.55),0 0 2px rgba(8,14,34,.4)}
+.wg{font-size:16px;font-weight:800;margin:18px 4px 8px}.wg:first-child{margin-top:4px}.wc .exz{margin-top:6px}.exb b{font-weight:800}
