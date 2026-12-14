@@ -61,8 +61,8 @@ html.pp .fp-home .hq .hqs{color:#A9A394!important}
    cream ink is invisible there, so use the theme's own dark ink. t3 and t6 keep their dark quote cards. */
 html.pp:not([data-theme=t3]):not([data-theme=t6]) .fp-home .hq :is(.hqd,.hqe){color:var(--pgtx,#0f2c44)!important}
 html.pp:not([data-theme=t3]):not([data-theme=t6]) .fp-home .hq .hqs{color:var(--mut2,#5b6f80)!important}
-/* 纳瓦尔 t7: deep jade plate (the theme's one accent) instead of the navy night plate */
-html.pp[data-theme=t7] .daybar.fp-home{background:linear-gradient(160deg,#1d5a4f 0%,#123d36 55%,#0c2b26 100%)!important}
+/* 纳瓦尔 t7: warm walnut plate (warm ink to go with the theme's warm white) instead of the navy night plate */
+html.pp[data-theme=t7] .daybar.fp-home{background:linear-gradient(160deg,#5a4330 0%,#3f2e21 55%,#2c2018 100%)!important}
 
 /* folds = section rows; tiles = paper cards */
 html.pp .folds>.fold{background:transparent!important;border:0!important;box-shadow:none!important}
