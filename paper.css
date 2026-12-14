@@ -57,6 +57,12 @@ html.pp .fp-home :is(.fp-dayn){color:#E9DFC9!important;font-family:var(--pp-seri
 html.pp .fp-home .fp-ot{background:#F1E8DA!important;color:#1B2236!important;box-shadow:none!important;border:0!important}
 html.pp .fp-home .hq :is(.hqd,.hqe){color:#F1E8DA!important;font-family:var(--pp-sans)!important;font-weight:400}
 html.pp .fp-home .hq .hqs{color:#A9A394!important}
+/* The quote card on the 流麻 plate is a light theme card (white in t1/t2/t4/t5/t7 and classic):
+   cream ink is invisible there, so use the theme's own dark ink. t3 and t6 keep their dark quote cards. */
+html.pp:not([data-theme=t3]):not([data-theme=t6]) .fp-home .hq :is(.hqd,.hqe){color:var(--pgtx,#0f2c44)!important}
+html.pp:not([data-theme=t3]):not([data-theme=t6]) .fp-home .hq .hqs{color:var(--mut2,#5b6f80)!important}
+/* 纳瓦尔 t7: deep jade plate (the theme's one accent) instead of the navy night plate */
+html.pp[data-theme=t7] .daybar.fp-home{background:linear-gradient(160deg,#1d5a4f 0%,#123d36 55%,#0c2b26 100%)!important}
 
 /* folds = section rows; tiles = paper cards */
 html.pp .folds>.fold{background:transparent!important;border:0!important;box-shadow:none!important}
